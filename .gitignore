@@ -38,3 +38,9 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+#LLM
+.continue/
+
+### Maven ###
+/target/
