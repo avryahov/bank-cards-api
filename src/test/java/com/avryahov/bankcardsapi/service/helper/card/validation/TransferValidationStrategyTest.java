@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-import com.avryahov.bankcardsapi.properties.validation.TransferValidationProperties;
+import com.avryahov.bankcardsapi.service.helper.card.validation.source.TransferRuleVersionSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class TransferValidationStrategyTest {
 
     @Mock
-    private TransferValidationProperties transferValidationProperties;
+    private TransferRuleVersionSource transferRuleVersionSource;
 
     private List<String> invocations;
 
@@ -51,12 +51,12 @@ class TransferValidationStrategyTest {
                 invocations
         );
 
-        when(transferValidationProperties.getActiveRuleVersions())
+        when(transferRuleVersionSource.getActiveRuleVersions(TransferValidationPhase.POST_LOCK))
                 .thenReturn(Map.of("ownership", 2, "active_status", 1));
 
         TransferValidationStrategy strategy = new TransferValidationStrategy(
                 List.of(ruleV1, ruleV2, activeStatus),
-                transferValidationProperties
+                transferRuleVersionSource
         );
 
         strategy.validate(TransferValidationContext.builder().build(), TransferValidationPhase.POST_LOCK);
@@ -73,12 +73,12 @@ class TransferValidationStrategyTest {
                 TransferValidationPhase.POST_LOCK,
                 invocations
         );
-        when(transferValidationProperties.getActiveRuleVersions())
+        when(transferRuleVersionSource.getActiveRuleVersions(TransferValidationPhase.POST_LOCK))
                 .thenReturn(Map.of("ownership", 3));
 
         TransferValidationStrategy strategy = new TransferValidationStrategy(
                 List.of(ruleV1),
-                transferValidationProperties
+                transferRuleVersionSource
         );
 
         assertThrows(
