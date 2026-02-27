@@ -25,6 +25,9 @@ import com.avryahov.bankcardsapi.security.UserDetailsImpl;
 import com.avryahov.bankcardsapi.security.UserDetailsServiceImpl;
 import com.avryahov.bankcardsapi.service.IAuthService;
 import com.avryahov.bankcardsapi.service.ICardService;
+import com.avryahov.bankcardsapi.testsupport.TestApiPaths;
+import com.avryahov.bankcardsapi.testsupport.TestConstants;
+import com.avryahov.bankcardsapi.testsupport.TestDataFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -86,17 +89,14 @@ class SecurityProtectionControllerTest {
 
     @Test
     void authEndpointShouldBeAccessibleWithoutToken() throws Exception {
-        LoginRequest request = LoginRequest.builder()
-                .email("user@example.com")
-                .password("StrongPass1!")
-                .build();
+        LoginRequest request = TestDataFactory.loginRequest(TestConstants.USER_EMAIL, TestConstants.PASSWORD);
         when(authService.login(any(LoginRequest.class))).thenReturn(
                 JwtResponse.builder().accessToken("token").tokenType("Bearer").expiresIn(60L).build()
         );
 
         mockMvc.perform(
-                        post("/api/v1/auth/login")
-                                .contentType("application/json")
+                        post(TestApiPaths.AUTH_LOGIN)
+                                .contentType(TestConstants.JSON_CONTENT_TYPE)
                                 .content(objectMapper.writeValueAsString(request))
                 )
                 .andExpect(status().isOk())
@@ -105,15 +105,15 @@ class SecurityProtectionControllerTest {
 
     @Test
     void adminEndpointShouldReturnUnauthorizedWithoutToken() throws Exception {
-        mockMvc.perform(get("/api/v1/cards/10"))
+        mockMvc.perform(get(TestApiPaths.cardById(10L)))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void adminEndpointShouldReturnForbiddenForUserRole() throws Exception {
         mockMvc.perform(
-                        get("/api/v1/cards/10")
-                                .header("Authorization", "Bearer user-token")
+                        get(TestApiPaths.cardById(10L))
+                                .header(TestConstants.AUTH_HEADER, TestConstants.USER_BEARER)
                 )
                 .andExpect(status().isForbidden());
     }
@@ -123,8 +123,8 @@ class SecurityProtectionControllerTest {
         when(cardService.getCardById(10L)).thenReturn(cardResponse());
 
         mockMvc.perform(
-                        get("/api/v1/cards/10")
-                                .header("Authorization", "Bearer admin-token")
+                        get(TestApiPaths.cardById(10L))
+                                .header(TestConstants.AUTH_HEADER, TestConstants.ADMIN_BEARER)
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.body.status", is("ACTIVE")));
@@ -137,11 +137,11 @@ class SecurityProtectionControllerTest {
         when(cardService.getCardByIdForUser(77L, 20L)).thenReturn(cardResponse());
 
         mockMvc.perform(
-                        get("/api/v1/cards/my/20")
-                                .header("Authorization", "Bearer user-token")
+                        get(TestApiPaths.myCardById(20L))
+                                .header(TestConstants.AUTH_HEADER, TestConstants.USER_BEARER)
                 )
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.body.owner.email", is("user@example.com")));
+                .andExpect(jsonPath("$.body.owner.email", is(TestConstants.USER_EMAIL)));
 
         verify(cardService).getCardByIdForUser(77L, 20L);
     }
@@ -205,10 +205,10 @@ class SecurityProtectionControllerTest {
                 HttpServletResponse response,
                 FilterChain filterChain
         ) throws ServletException, IOException {
-            String header = request.getHeader("Authorization");
-            if ("Bearer admin-token".equals(header)) {
+            String header = request.getHeader(TestConstants.AUTH_HEADER);
+            if (TestConstants.ADMIN_BEARER.equals(header)) {
                 authenticate(1L, "admin@example.com", "ROLE_ADMIN");
-            } else if ("Bearer user-token".equals(header)) {
+            } else if (TestConstants.USER_BEARER.equals(header)) {
                 authenticate(77L, "user@example.com", "ROLE_USER");
             } else {
                 SecurityContextHolder.clearContext();
@@ -241,7 +241,7 @@ class SecurityProtectionControllerTest {
                 .owner(UserBriefResponse.builder()
                         .firstname("Ivan")
                         .lastname("Ivanov")
-                        .email("user@example.com")
+                        .email(TestConstants.USER_EMAIL)
                         .build())
                 .build();
     }

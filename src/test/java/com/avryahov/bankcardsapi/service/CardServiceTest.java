@@ -25,6 +25,8 @@ import com.avryahov.bankcardsapi.service.helper.card.CardTransferHelper;
 import com.avryahov.bankcardsapi.service.impl.CardService;
 import com.avryahov.bankcardsapi.service.mapper.manual.card.CardManualMapper;
 import com.avryahov.bankcardsapi.service.mapper.manual.catalog.ManualMapperCatalog;
+import com.avryahov.bankcardsapi.testsupport.TestConstants;
+import com.avryahov.bankcardsapi.testsupport.TestDataFactory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -82,11 +84,11 @@ class CardServiceTest {
 
     @Test
     void createCardShouldGenerateNumberAndPersist() {
-        CardCreateRequest request = CardCreateRequest.builder()
-                .ownerEmail("user@example.com")
-                .initialBalance(new BigDecimal("100"))
-                .expiryDate(LocalDate.now().plusYears(1))
-                .build();
+        CardCreateRequest request = TestDataFactory.cardCreateRequest(
+                TestConstants.USER_EMAIL,
+                new BigDecimal("100"),
+                LocalDate.now().plusYears(1)
+        );
 
         UserEntity owner = new UserEntity();
         owner.setId(7L);
@@ -94,7 +96,7 @@ class CardServiceTest {
         CardEntity saved = new CardEntity();
         CardResponse expected = new CardResponse();
 
-        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(owner));
+        when(userRepository.findByEmail(TestConstants.USER_EMAIL)).thenReturn(Optional.of(owner));
         when(cardNumberGenerator.generateUniqueCardNumber()).thenReturn("1111222233334444");
         when(cardManualMapper.fromCreateRequest(request, owner, "1111222233334444")).thenReturn(toSave);
         when(cardRepository.save(toSave)).thenReturn(saved);
@@ -122,7 +124,7 @@ class CardServiceTest {
 
     @Test
     void getCardsShouldUsePaginationHelperAndMapperCollection() {
-        CardFilterRequest request = CardFilterRequest.builder().pageNumber(0).pageSize(10).build();
+        CardFilterRequest request = TestDataFactory.cardFilterRequest();
         CardEntity card = new CardEntity();
         Page<CardEntity> page = new PageImpl<>(java.util.List.of(card));
         PaginationMeta meta = new PaginationMeta();

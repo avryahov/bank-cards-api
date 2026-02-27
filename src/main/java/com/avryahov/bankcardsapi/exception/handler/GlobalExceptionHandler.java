@@ -12,6 +12,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -95,6 +97,25 @@ public class GlobalExceptionHandler {
         );
         log.warn("Unreadable payload path={} method={} reason={}", request.getRequestURI(), request.getMethod(), ex.getMostSpecificCause().getMessage());
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler({AuthorizationDeniedException.class, AccessDeniedException.class})
+    public ResponseEntity<@NonNull ErrorResponse> handleAccessDenied(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+        ErrorResponse body = ErrorResponse.of(
+                HttpStatus.FORBIDDEN.value(),
+                "Access denied",
+                ExceptionDomainZone.AUTH.format(1003),
+                Map.of("reason", ex.getClass().getSimpleName()),
+                request.getRequestURI()
+        );
+        log.warn("Access denied path={} method={} reason={}",
+                request.getRequestURI(),
+                request.getMethod(),
+                ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
     @ExceptionHandler(Exception.class)

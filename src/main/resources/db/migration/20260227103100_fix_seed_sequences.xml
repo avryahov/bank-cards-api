@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="20260227103100-1-fix-sequences-after-seed" author="codex" context="dev,test">
+        <sql>
+            SELECT setval(
+              pg_get_serial_sequence('users', 'id'),
+              (SELECT COALESCE(MAX(id), 1) FROM users),
+              true
+            );
+            SELECT setval(
+              pg_get_serial_sequence('cards', 'id'),
+              (SELECT COALESCE(MAX(id), 1) FROM cards),
+              true
+            );
+            SELECT setval(
+              pg_get_serial_sequence('validation_rules', 'id'),
+              (SELECT COALESCE(MAX(id), 1) FROM validation_rules),
+              true
+            );
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

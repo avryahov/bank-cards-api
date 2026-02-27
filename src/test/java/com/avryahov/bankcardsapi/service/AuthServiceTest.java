@@ -20,6 +20,8 @@ import com.avryahov.bankcardsapi.repository.user.UserRepository;
 import com.avryahov.bankcardsapi.service.impl.AuthService;
 import com.avryahov.bankcardsapi.service.mapper.manual.catalog.ManualMapperCatalog;
 import com.avryahov.bankcardsapi.service.mapper.manual.user.UserManualMapper;
+import com.avryahov.bankcardsapi.testsupport.TestConstants;
+import com.avryahov.bankcardsapi.testsupport.TestDataFactory;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,12 +56,7 @@ class AuthServiceTest {
 
     @Test
     void registerShouldSaveUserAndReturnJwt() {
-        RegisterRequest request = RegisterRequest.builder()
-                .firstname("Ivan")
-                .lastname("Ivanov")
-                .email("ivan@example.com")
-                .password("StrongPass1!")
-                .build();
+        RegisterRequest request = TestDataFactory.registerRequest("ivan@example.com");
 
         UserEntity mapped = new UserEntity();
         mapped.setEmail(request.getEmail());
@@ -89,10 +86,7 @@ class AuthServiceTest {
 
     @Test
     void registerShouldThrowWhenEmailExists() {
-        RegisterRequest request = RegisterRequest.builder()
-                .email("dupe@example.com")
-                .password("StrongPass1!")
-                .build();
+        RegisterRequest request = TestDataFactory.registerRequest("dupe@example.com");
         when(userRepository.existsByEmail("dupe@example.com")).thenReturn(true);
 
         assertThrows(BaseAppException.class, () -> authService.register(request));
@@ -100,18 +94,15 @@ class AuthServiceTest {
 
     @Test
     void loginShouldReturnJwtWhenCredentialsAreValid() {
-        String rawPassword = "StrongPass1!";
+        String rawPassword = TestConstants.PASSWORD;
         UserEntity user = new UserEntity();
         user.setId(7L);
-        user.setEmail("user@example.com");
+        user.setEmail(TestConstants.USER_EMAIL);
         user.setPasswordHash(new BCryptPasswordEncoder().encode(rawPassword));
 
-        LoginRequest request = LoginRequest.builder()
-                .email("user@example.com")
-                .password(rawPassword)
-                .build();
+        LoginRequest request = TestDataFactory.loginRequest(TestConstants.USER_EMAIL, rawPassword);
 
-        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(TestConstants.USER_EMAIL)).thenReturn(Optional.of(user));
         stubJwtProperties();
 
         JwtResponse response = authService.login(request);
@@ -124,15 +115,12 @@ class AuthServiceTest {
     @Test
     void loginShouldThrowWhenPasswordIsInvalid() {
         UserEntity user = new UserEntity();
-        user.setEmail("user@example.com");
+        user.setEmail(TestConstants.USER_EMAIL);
         user.setPasswordHash(new BCryptPasswordEncoder().encode("another-password"));
 
-        LoginRequest request = LoginRequest.builder()
-                .email("user@example.com")
-                .password("wrong-password")
-                .build();
+        LoginRequest request = TestDataFactory.loginRequest(TestConstants.USER_EMAIL, "wrong-password");
 
-        when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(TestConstants.USER_EMAIL)).thenReturn(Optional.of(user));
 
         assertThrows(BaseAppException.class, () -> authService.login(request));
     }
