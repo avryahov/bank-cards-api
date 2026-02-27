@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="20260227093000-1-create-validation-rules" author="codex">
+        <createTable tableName="validation_rules">
+            <column name="id" type="BIGSERIAL">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_validation_rules"/>
+            </column>
+            <column name="domain" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phase" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="params_json" type="TEXT" defaultValue="{}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="effective_from" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="effective_to" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint
+            tableName="validation_rules"
+            columnNames="domain,rule_name,version"
+            constraintName="uk_validation_rules_domain_name_version"/>
+
+        <createIndex tableName="validation_rules" indexName="idx_validation_rules_domain_phase_enabled">
+            <column name="domain"/>
+            <column name="phase"/>
+            <column name="enabled"/>
+        </createIndex>
+
+        <createIndex tableName="validation_rules" indexName="idx_validation_rules_effective_window">
+            <column name="effective_from"/>
+            <column name="effective_to"/>
+        </createIndex>
+
+        <sql>
+            ALTER TABLE validation_rules
+            ADD CONSTRAINT chk_validation_rules_phase
+            CHECK (phase IN ('PRE_LOCK', 'POST_LOCK'));
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260227093000-2-seed-transfer-rules" author="codex" context="dev,test">
+        <insert tableName="validation_rules">
+            <column name="id" valueNumeric="1"/>
+            <column name="domain" value="transfer"/>
+            <column name="rule_name" value="amount_positive"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="phase" value="PRE_LOCK"/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="params_json" value="{}"/>
+            <column name="description" value="Transfer amount must be positive"/>
+            <column name="effective_from" valueDate="2026-02-27T09:30:00"/>
+            <column name="created_at" valueDate="2026-02-27T09:30:00"/>
+            <column name="updated_at" valueDate="2026-02-27T09:30:00"/>
+        </insert>
+
+        <insert tableName="validation_rules">
+            <column name="id" valueNumeric="2"/>
+            <column name="domain" value="transfer"/>
+            <column name="rule_name" value="different_cards"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="phase" value="PRE_LOCK"/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="params_json" value="{}"/>
+            <column name="description" value="Source and destination cards must differ"/>
+            <column name="effective_from" valueDate="2026-02-27T09:30:00"/>
+            <column name="created_at" valueDate="2026-02-27T09:30:00"/>
+            <column name="updated_at" valueDate="2026-02-27T09:30:00"/>
+        </insert>
+
+        <insert tableName="validation_rules">
+            <column name="id" valueNumeric="3"/>
+            <column name="domain" value="transfer"/>
+            <column name="rule_name" value="ownership"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="phase" value="POST_LOCK"/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="params_json" value="{}"/>
+            <column name="description" value="User must own both cards"/>
+            <column name="effective_from" valueDate="2026-02-27T09:30:00"/>
+            <column name="created_at" valueDate="2026-02-27T09:30:00"/>
+            <column name="updated_at" valueDate="2026-02-27T09:30:00"/>
+        </insert>
+
+        <insert tableName="validation_rules">
+            <column name="id" valueNumeric="4"/>
+            <column name="domain" value="transfer"/>
+            <column name="rule_name" value="active_status"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="phase" value="POST_LOCK"/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="params_json" value="{}"/>
+            <column name="description" value="Transfers only for active cards"/>
+            <column name="effective_from" valueDate="2026-02-27T09:30:00"/>
+            <column name="created_at" valueDate="2026-02-27T09:30:00"/>
+            <column name="updated_at" valueDate="2026-02-27T09:30:00"/>
+        </insert>
+
+        <insert tableName="validation_rules">
+            <column name="id" valueNumeric="5"/>
+            <column name="domain" value="transfer"/>
+            <column name="rule_name" value="sufficient_funds"/>
+            <column name="version" valueNumeric="1"/>
+            <column name="phase" value="POST_LOCK"/>
+            <column name="enabled" valueBoolean="true"/>
+            <column name="params_json" value="{}"/>
+            <column name="description" value="Source card must have sufficient balance"/>
+            <column name="effective_from" valueDate="2026-02-27T09:30:00"/>
+            <column name="created_at" valueDate="2026-02-27T09:30:00"/>
+            <column name="updated_at" valueDate="2026-02-27T09:30:00"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

@@ -8,5 +8,6 @@
 
     <include file="db/migration/20260119220813_initial_schema.xml"/>
     <include file="db/migration/20260119221000_seed_test_data.xml"/>
+    <include file="db/migration/20260227093000_validation_rules.xml"/>
 
 </databaseChangeLog>
