@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bank-cards-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bankcardsdb
+      POSTGRES_USER: bank_user
+      POSTGRES_PASSWORD: bank_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U bank_user -d bankcardsdb" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  bank-cards-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bank-cards-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bankcardsdb
+      SPRING_DATASOURCE_USERNAME: bank_user
+      SPRING_DATASOURCE_PASSWORD: bank_password
+      SPRING_LIQUIBASE_ENABLED: "true"
+      SPRING_LIQUIBASE_CHANGE_LOG: classpath:db/migration/db.changelog-master.xml
+      SPRING_LIQUIBASE_CONTEXTS: dev
+      JAVA_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
