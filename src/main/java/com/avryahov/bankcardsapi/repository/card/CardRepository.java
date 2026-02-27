@@ -5,8 +5,10 @@ import com.avryahov.bankcardsapi.domain.dto.request.cards.CardFilterRequest;
 import com.avryahov.bankcardsapi.domain.enums.CardStatus;
 import com.avryahov.bankcardsapi.repository.base.ISpecificationRepository;
 import com.avryahov.bankcardsapi.repository.specification.card.CardFilterSpecification;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,6 +21,10 @@ public interface CardRepository extends ISpecificationRepository<CardEntity> {
 
     @Query("select c from CardEntity c join fetch c.owner where c.id = :id")
     Optional<CardEntity> findByIdWithOwner(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CardEntity c join fetch c.owner where c.id = :id")
+    Optional<CardEntity> findByIdWithOwnerForUpdate(@Param("id") Long id);
 
     @Query("select c from CardEntity c where c.owner.id = :ownerId and c.status = :status")
     List<CardEntity> findAllByOwnerAndStatus(@Param("ownerId") Long ownerId, @Param("status") CardStatus status);

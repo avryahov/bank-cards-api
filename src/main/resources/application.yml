@@ -43,6 +43,14 @@ app:
     expiration: 86400000 # 24 часа в миллисекундах
     header: Authorization
     prefix: Bearer
+  validation:
+    transfer:
+      active-rule-versions:
+        amount_positive: 1
+        different_cards: 1
+        ownership: 1
+        active_status: 1
+        sufficient_funds: 1
 
 # Настройки Swagger/OpenAPI
 springdoc:
