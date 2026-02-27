@@ -9,9 +9,9 @@ spring:
 
   # Настройки базы данных
   datasource:
-    url: jdbc:postgresql://localhost:5432/bankcardsdb
-    username: bank_user
-    password: bank_password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bankcardsdb}
+    username: ${SPRING_DATASOURCE_USERNAME:bank_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:bank_password}
     driver-class-name: org.postgresql.Driver
     hikari:
       connection-test-query: SELECT 1
@@ -32,11 +32,11 @@ spring:
 
   # Настройки Liquibase
   liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.xml
+    change-log: classpath:db/migration/db.changelog-master.xml
     enabled: true
-    contexts: dev
+    contexts: ${LIQUIBASE_CONTEXTS:dev}
 
-  # Настройки JWT
+# Настройки JWT
 app:
   jwt:
     secret: 5a2b8c9d7e4f1a3b6c8d0e2f4a6b8c0d1e3f5a7b9c1d3e5f7a9b1c3d5e7f
@@ -67,3 +67,15 @@ logging:
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql: TRACE
     liquibase: INFO
+
+# Права по ролям
+security:
+  roles:
+    ADMIN:
+      - CARD:CREATE
+      - CARD:EDIT
+      - CARD:DELETE
+      - USER:MANAGE
+    USER:
+      - CARD:VIEW_OWN
+      - CARD:TRANSFER_OWN
