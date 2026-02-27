@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="20260119221000-1-seed-users" author="codex" context="dev,test">
+        <insert tableName="users">
+            <column name="id" valueNumeric="1"/>
+            <column name="firstname" value="Admin"/>
+            <column name="lastname" value="User"/>
+            <column name="email" value="admin@bank.local"/>
+            <column name="password_hash" value="$2a$10$8fR1m8pAk7W5X7ATYw4j6uN8v1.0Jp0lFoQQsP8H4p3H6hN1xY8sG"/>
+            <column name="role" value="ADMIN"/>
+            <column name="created_at" valueDate="2026-01-19T22:10:00"/>
+            <column name="updated_at" valueDate="2026-01-19T22:10:00"/>
+        </insert>
+
+        <insert tableName="users">
+            <column name="id" valueNumeric="2"/>
+            <column name="firstname" value="Ivan"/>
+            <column name="lastname" value="Ivanov"/>
+            <column name="email" value="ivan@bank.local"/>
+            <column name="password_hash" value="$2a$10$8fR1m8pAk7W5X7ATYw4j6uN8v1.0Jp0lFoQQsP8H4p3H6hN1xY8sG"/>
+            <column name="role" value="USER"/>
+            <column name="created_at" valueDate="2026-01-19T22:10:00"/>
+            <column name="updated_at" valueDate="2026-01-19T22:10:00"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20260119221000-2-seed-cards" author="codex" context="dev,test">
+        <insert tableName="cards">
+            <column name="id" valueNumeric="1"/>
+            <column name="card_number" value="1111222233334444"/>
+            <column name="balance" valueNumeric="1250.50"/>
+            <column name="expiry_date" valueDate="2030-12-31"/>
+            <column name="status" value="ACTIVE"/>
+            <column name="owner_id" valueNumeric="2"/>
+            <column name="created_at" valueDate="2026-01-19T22:10:00"/>
+            <column name="updated_at" valueDate="2026-01-19T22:10:00"/>
+        </insert>
+
+        <insert tableName="cards">
+            <column name="id" valueNumeric="2"/>
+            <column name="card_number" value="5555666677778888"/>
+            <column name="balance" valueNumeric="0.00"/>
+            <column name="expiry_date" valueDate="2027-06-30"/>
+            <column name="status" value="BLOCKED"/>
+            <column name="owner_id" valueNumeric="2"/>
+            <column name="created_at" valueDate="2026-01-19T22:10:00"/>
+            <column name="updated_at" valueDate="2026-01-19T22:10:00"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
