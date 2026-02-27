@@ -1,6 +1,6 @@
 package com.avryahov.bankcardsapi.service.helper.card.validation;
 
-import com.avryahov.bankcardsapi.properties.validation.TransferValidationProperties;
+import com.avryahov.bankcardsapi.service.helper.card.validation.source.TransferRuleVersionSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class TransferValidationStrategy {
 
     private final List<TransferValidationRule> rules;
-    private final TransferValidationProperties properties;
+    private final TransferRuleVersionSource transferRuleVersionSource;
 
     public void validate(TransferValidationContext context, TransferValidationPhase phase) {
         for (TransferValidationRule rule : resolveRules(phase)) {
@@ -32,7 +32,7 @@ public class TransferValidationStrategy {
         }
 
         List<TransferValidationRule> selected = new ArrayList<>();
-        Map<String, Integer> versions = properties.getActiveRuleVersions();
+        Map<String, Integer> versions = transferRuleVersionSource.getActiveRuleVersions(phase);
         for (Map.Entry<String, List<TransferValidationRule>> entry : grouped.entrySet()) {
             String ruleName = entry.getKey();
             List<TransferValidationRule> versionsForRule = entry.getValue();
